@@ -1,7 +1,9 @@
 """Main end-to-end cloud pipeline for Arumbugal Kids YouTube Channel.
 
 Zero local CPU, zero local storage: runs inside GitHub Actions ephemeral runners,
-uploads directly to YouTube, logs status to Telegram mobile, and saves tiny history.json.
+reads weekly plan from Google Sheets, pulls YouTube Analytics to guide the next topic,
+backs up rendered videos to Google Drive, uploads directly to YouTube, logs status to
+Telegram mobile, and updates both Google Sheets and data/history.json.
 """
 
 from __future__ import annotations
@@ -25,6 +27,12 @@ from generate_assets import (  # noqa: E402
     generate_voice_and_captions,
 )
 from generate_content import generate_episode_script  # noqa: E402
+from google_workspace import (  # noqa: E402
+    fetch_channel_analytics,
+    get_todays_sheet_task,
+    log_result_to_sheet,
+    upload_to_drive,
+)
 from notify_telegram import send_telegram  # noqa: E402
 from render_video import render_video  # noqa: E402
 from upload_youtube import upload_to_youtube  # noqa: E402
@@ -51,32 +59,56 @@ def main() -> int:
 
     config = json.loads((REPO_ROOT / "config" / "schedule.json").read_text(encoding="utf-8"))
     presets_file = json.loads((REPO_ROOT / "config" / "ghost_editor_presets.json").read_text(encoding="utf-8"))
-    preset_name = config.get("ghost_editor_preset", "kids_bouncy_3d")
-    preset = presets_file["presets"][preset_name]
     history_path = REPO_ROOT / "data" / "history.json"
 
     video_format = _resolve_format(args.format, config)
     if video_format == "rest":
         return 0
 
-    renderer = args.renderer or config.get("default_renderer", "ffmpeg")
+    # 1. Fetch Google Sheets weekly plan (overrides format/topic/preset/renderer if present)
+    sheet_task = get_todays_sheet_task(video_format)
+    if sheet_task:
+        video_format = sheet_task.get("format") or video_format
+    effective_topic = args.topic.strip() or (sheet_task.get("topic", "") if sheet_task else "")
+    preset_name = (
+        sheet_task.get("preset")
+        if sheet_task and sheet_task.get("preset") in presets_file["presets"]
+        else config.get("ghost_editor_preset", "kids_bouncy_3d")
+    )
+    preset = presets_file["presets"][preset_name]
+    renderer = (
+        args.renderer
+        or (sheet_task.get("renderer") if sheet_task and sheet_task.get("renderer") in config["available_renderers"] else "")
+        or config.get("default_renderer", "ffmpeg")
+    )
+
     fmt_cfg = config["formats"][video_format]
     label = "SHORT (9:16)" if video_format == "short" else "LONG-FORM (16:9)"
     run_id = os.environ.get("GITHUB_RUN_ID", "local")
     started = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
 
+    # 2. Fetch YouTube/Google Analytics and send to Telegram mobile
+    analytics = fetch_channel_analytics(max_videos=10)
     send_telegram(
         f"<b>Arumbugal Pipeline Started</b>\n"
         f"Format: {label}\n"
-        f"Renderer: <code>{renderer}</code>\n"
-        f"Started: {started}\n"
-        f"Run ID: <code>{run_id}</code>"
+        f"Renderer: <code>{renderer}</code> | Preset: <code>{preset_name}</code>\n"
+        f"Plan Source: {'Google Sheets' if sheet_task else 'Auto Schedule'}\n"
+        f"Started: {started} | Run: <code>{run_id}</code>\n\n"
+        f"{analytics['summary_text']}"
     )
 
     work_dir = Path(tempfile.mkdtemp(prefix="arumbugal_"))
+    episode: dict | None = None
     try:
-        # 1. Script & metadata
-        episode = generate_episode_script(config, video_format, history_path, args.topic)
+        # 3. Generate script (guided by Sheets topic OR Analytics insights)
+        episode = generate_episode_script(
+            config,
+            video_format,
+            history_path,
+            override_topic=effective_topic,
+            analytics_insights=analytics.get("insights_prompt", ""),
+        )
         scenes = episode["scenes"]
         send_telegram(
             f"<b>Script Ready</b>\n"
@@ -85,18 +117,18 @@ def main() -> int:
             f"Scenes: {len(scenes)}"
         )
 
-        # 2. Voiceover (edge-tts) + word-timed ASS captions
+        # 4. Voiceover (edge-tts) + word-timed ASS captions
         audio_paths, word_timings, ass_path = generate_voice_and_captions(
             scenes, work_dir, config, preset, video_format
         )
 
-        # 3. Stylized 3D cartoon AI images
+        # 5. Stylized 3D cartoon AI images
         image_paths = generate_3d_cartoon_images(scenes, work_dir, config, video_format)
 
-        # 4. Thumbnail
+        # 6. Thumbnail
         thumb_path = generate_thumbnail(episode["title"], image_paths[0], work_dir / "thumbnail.jpg")
 
-        # 5. Render video (FFmpeg / Remotion / HyperFrames)
+        # 7. Render video (FFmpeg / Remotion / HyperFrames)
         out_mp4 = work_dir / f"arumbugal_{video_format}.mp4"
         render_video(
             renderer=renderer,
@@ -115,7 +147,10 @@ def main() -> int:
         size_mb = out_mp4.stat().st_size / (1024 * 1024)
         print(f"[Render] Completed {out_mp4.name} ({size_mb:.2f} MB)")
 
-        # 6. Upload to YouTube (optional if secrets not yet configured)
+        # 8. Backup video + thumbnail to Google Drive (0 local storage)
+        drive_url = upload_to_drive(out_mp4, thumb_path, episode["title"], video_format)
+
+        # 9. Upload to YouTube (optional if secrets not yet configured)
         video_url = None
         if not args.skip_upload:
             video_url = upload_to_youtube(
@@ -127,7 +162,22 @@ def main() -> int:
                 made_for_kids=config.get("made_for_kids", True),
             )
 
-        # 7. Save lightweight history
+        # 10. Update Google Sheets weekly plan
+        log_result_to_sheet(
+            sheet_task=sheet_task,
+            status="Done",
+            video_format=video_format,
+            topic=episode["topic"],
+            preset=preset_name,
+            renderer=renderer,
+            title=episode["title"],
+            youtube_url=video_url,
+            drive_url=drive_url,
+            views=analytics.get("total_views", 0),
+            notes=f"{size_mb:.1f} MB",
+        )
+
+        # 11. Save lightweight history
         history = []
         if history_path.exists():
             try:
@@ -142,24 +192,39 @@ def main() -> int:
                 "topic": episode["topic"],
                 "title": episode["title"],
                 "youtube_url": video_url,
+                "drive_url": drive_url,
                 "size_mb": round(size_mb, 2),
             }
         )
         history_path.write_text(json.dumps(history[-200:], indent=2), encoding="utf-8")
 
-        status_line = f"YouTube: {video_url}" if video_url else "Upload skipped (add YouTube secrets to enable auto-upload)"
+        yt_line = f"YouTube: {video_url}" if video_url else "YouTube: skipped (add secrets)"
+        dr_line = f"Drive: {drive_url}" if drive_url else "Drive: skipped (add folder ID)"
         send_telegram(
             f"<b>Arumbugal Finished!</b>\n"
             f"Title: {episode['title']}\n"
-            f"Format: {label}\n"
-            f"Size: {size_mb:.1f} MB\n"
-            f"{status_line}"
+            f"Topic: {episode['topic']}\n"
+            f"Format: {label} ({size_mb:.1f} MB)\n"
+            f"{yt_line}\n"
+            f"{dr_line}"
         )
         return 0
 
     except Exception as exc:
         tb = traceback.format_exc()[-1000:]
         print(tb, file=sys.stderr)
+        log_result_to_sheet(
+            sheet_task=sheet_task,
+            status="Failed",
+            video_format=video_format,
+            topic=(episode or {}).get("topic", effective_topic),
+            preset=preset_name,
+            renderer=renderer,
+            title=(episode or {}).get("title", ""),
+            youtube_url=None,
+            drive_url=None,
+            notes=str(exc)[:180],
+        )
         send_telegram(
             f"<b>Arumbugal Failed</b>\n"
             f"Format: {label}\n"
@@ -167,7 +232,6 @@ def main() -> int:
         )
         return 1
     finally:
-        # Clean up ephemeral runner scratch files
         shutil.rmtree(work_dir, ignore_errors=True)
 
 
