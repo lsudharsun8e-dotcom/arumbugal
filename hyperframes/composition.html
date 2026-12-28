@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Arumbugal — HyperFrames Kids 3D Cartoon Scene</title>
+    <style>
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body {
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        font-family: "DejaVu Sans", system-ui, sans-serif;
+        background: radial-gradient(circle at 50% 25%, #67e8f9, #4f46e5 70%, #1e1b4b);
+      }
+      .stage {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        padding: 80px;
+      }
+      .badge {
+        background: #fde047;
+        color: #2e1065;
+        font-weight: 900;
+        font-size: 40px;
+        padding: 18px 42px;
+        border-radius: 999px;
+        box-shadow: 0 12px 30px rgba(0,0,0,0.28);
+        animation: bounce 1.8s ease-in-out infinite;
+      }
+      .title {
+        margin-top: 56px;
+        color: #ffffff;
+        font-size: 92px;
+        font-weight: 900;
+        text-align: center;
+        line-height: 1.08;
+        text-shadow: 0 10px 0 #312e81, 0 18px 36px rgba(0,0,0,0.45);
+      }
+      .subtitle {
+        margin-top: 36px;
+        color: #fef08a;
+        font-size: 46px;
+        font-weight: 700;
+        text-align: center;
+      }
+      @keyframes bounce {
+        0%, 100% { transform: translateY(0px) scale(1); }
+        50% { transform: translateY(-16px) scale(1.04); }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="stage" data-composition="arumbugal-kids" data-duration="5">
+      <div class="badge">ARUMBUGAL KIDS</div>
+      <h1 class="title">3D Story Time!</h1>
+      <p class="subtitle">HyperFrames HTML/CSS/GSAP Motion Graphics Template</p>
+    </div>
+  </body>
+</html>
