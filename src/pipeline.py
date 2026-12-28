@@ -55,6 +55,7 @@ def main() -> int:
     parser.add_argument("--renderer", default="", choices=["", "ffmpeg", "remotion", "hyperframes"])
     parser.add_argument("--topic", default="")
     parser.add_argument("--skip-upload", action="store_true")
+    parser.add_argument("--save-preview", default="")
     args = parser.parse_args()
 
     config = json.loads((REPO_ROOT / "config" / "schedule.json").read_text(encoding="utf-8"))
@@ -146,6 +147,12 @@ def main() -> int:
 
         size_mb = out_mp4.stat().st_size / (1024 * 1024)
         print(f"[Render] Completed {out_mp4.name} ({size_mb:.2f} MB)")
+        if args.save_preview:
+            preview_dir = Path(args.save_preview)
+            preview_dir.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(out_mp4, preview_dir / out_mp4.name)
+            shutil.copy2(thumb_path, preview_dir / "thumbnail.jpg")
+            print(f"[Preview] Saved demo files to {preview_dir}")
 
         # 8. Backup video + thumbnail to Google Drive (0 local storage)
         drive_url = upload_to_drive(out_mp4, thumb_path, episode["title"], video_format)
