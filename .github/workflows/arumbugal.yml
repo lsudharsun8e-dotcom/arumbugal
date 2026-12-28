@@ -28,7 +28,7 @@ on:
           - remotion
           - hyperframes
       topic:
-        description: "Optional custom kids story/topic (leave blank for AI pick)"
+        description: "Optional custom kids story/topic (overrides Google Sheets)"
         required: false
         default: ""
         type: string
@@ -85,6 +85,10 @@ jobs:
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
           YOUTUBE_PRIVACY_STATUS: ${{ secrets.YOUTUBE_PRIVACY_STATUS || 'private' }}
+          GOOGLE_SHEETS_ID: ${{ secrets.GOOGLE_SHEETS_ID }}
+          GOOGLE_SHEETS_TAB: ${{ secrets.GOOGLE_SHEETS_TAB || 'WeeklyPlan' }}
+          GOOGLE_DRIVE_FOLDER_ID: ${{ secrets.GOOGLE_DRIVE_FOLDER_ID }}
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
           GITHUB_RUN_ID: ${{ github.run_id }}
         run: |
           FORMAT="${{ github.event.inputs.format || 'auto' }}"
