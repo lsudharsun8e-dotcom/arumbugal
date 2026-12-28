@@ -1,0 +1,45 @@
+{
+  "project": "arumbugal",
+  "channel_theme": "Kids Educational Stories & Fun Facts",
+  "audience": "Children (ages 3-8), family-friendly, safe, cheerful, moral & educational",
+  "made_for_kids": true,
+  "visual_style": "stylized 3D Pixar-inspired motion graphics cartoon, soft clay and glossy toy textures, bright pastel cheerful colors, expressive cute characters, warm cinematic lighting, shallow depth of field, clean composition, no text in image",
+  "voice": {
+    "edge_tts_voice": "en-US-AnaNeural",
+    "rate": "-4%",
+    "pitch": "+4Hz",
+    "backup_voice": "en-US-AriaNeural"
+  },
+  "schedule": {
+    "monday": "short",
+    "tuesday": "short",
+    "wednesday": "long",
+    "thursday": "rest",
+    "friday": "short",
+    "saturday": "long",
+    "sunday": "rest"
+  },
+  "formats": {
+    "short": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30,
+      "aspect": "9:16",
+      "scene_count": 6,
+      "target_duration_sec": 45,
+      "description": "Vertical YouTube Short (Mon, Tue, Fri)"
+    },
+    "long": {
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "aspect": "16:9",
+      "scene_count": 14,
+      "target_duration_sec": 180,
+      "description": "Horizontal Long-Form Story (Wed, Sat)"
+    }
+  },
+  "default_renderer": "ffmpeg",
+  "available_renderers": ["ffmpeg", "remotion", "hyperframes"],
+  "ghost_editor_preset": "kids_bouncy_3d"
+}
