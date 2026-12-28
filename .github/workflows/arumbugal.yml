@@ -1,0 +1,116 @@
+name: Arumbugal Kids Auto-Pipeline
+
+on:
+  schedule:
+    # Shorts (9:16) — Monday, Tuesday, Friday at 03:30 UTC (09:00 AM IST)
+    - cron: "30 3 * * 1,2,5"
+    # Long-form (16:9) — Wednesday, Saturday at 04:30 UTC (10:00 AM IST)
+    - cron: "30 4 * * 3,6"
+
+  workflow_dispatch:
+    inputs:
+      format:
+        description: "Video format (auto follows Mon/Tue/Fri=short, Wed/Sat=long)"
+        required: true
+        default: "short"
+        type: choice
+        options:
+          - auto
+          - short
+          - long
+      renderer:
+        description: "Rendering engine"
+        required: true
+        default: "ffmpeg"
+        type: choice
+        options:
+          - ffmpeg
+          - remotion
+          - hyperframes
+      topic:
+        description: "Optional custom kids story/topic (leave blank for AI pick)"
+        required: false
+        default: ""
+        type: string
+      skip_upload:
+        description: "Skip YouTube upload (dry run test)"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  produce-and-publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install FFmpeg and fonts (cloud runner only)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+
+      - name: Install Python dependencies
+        run: pip install --quiet -r requirements.txt
+
+      - name: Set up Node.js (only when Remotion or HyperFrames selected)
+        if: ${{ github.event.inputs.renderer == 'remotion' || github.event.inputs.renderer == 'hyperframes' }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Remotion packages (only when Remotion selected)
+        if: ${{ github.event.inputs.renderer == 'remotion' }}
+        working-directory: remotion
+        run: npm install --no-audit --no-fund
+
+      - name: Run Arumbugal AI pipeline
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          YOUTUBE_PRIVACY_STATUS: ${{ secrets.YOUTUBE_PRIVACY_STATUS || 'private' }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+        run: |
+          FORMAT="${{ github.event.inputs.format || 'auto' }}"
+          RENDERER="${{ github.event.inputs.renderer || 'ffmpeg' }}"
+          TOPIC="${{ github.event.inputs.topic || '' }}"
+          SKIP_FLAG=""
+          if [ "${{ github.event.inputs.skip_upload }}" = "true" ]; then
+            SKIP_FLAG="--skip-upload"
+          fi
+          python src/pipeline.py --format "$FORMAT" --renderer "$RENDERER" --topic "$TOPIC" $SKIP_FLAG
+
+      - name: Save topic history (prevents repeats)
+        if: success()
+        run: |
+          git config user.name "arumbugal-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/history.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update arumbugal episode history [skip ci]"
+            git push
+          fi
+
+      - name: Notify Telegram if workflow failed
+        if: failure()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python src/notify_telegram.py $'<b>Arumbugal Workflow Error</b>\nRun: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}'
