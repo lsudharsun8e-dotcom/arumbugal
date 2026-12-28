@@ -98,7 +98,15 @@ jobs:
           if [ "${{ github.event.inputs.skip_upload }}" = "true" ]; then
             SKIP_FLAG="--skip-upload"
           fi
-          python src/pipeline.py --format "$FORMAT" --renderer "$RENDERER" --topic "$TOPIC" $SKIP_FLAG
+          python src/pipeline.py --format "$FORMAT" --renderer "$RENDERER" --topic "$TOPIC" $SKIP_FLAG --save-preview /tmp/arumbugal_preview
+
+      - name: Upload demo preview video (3-day cloud download)
+        if: ${{ success() && github.event_name == 'workflow_dispatch' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: arumbugal-demo-preview
+          path: /tmp/arumbugal_preview/*
+          retention-days: 3
 
       - name: Save topic history (prevents repeats)
         if: success()
