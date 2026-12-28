@@ -1,5 +1,6 @@
 """Generate kid-safe, stylized 3D cartoon video scripts, scene prompts,
 and YouTube metadata using Gemini API free tier (with optional Groq fallback).
+Supports analytics-driven topic creation and Google Sheets planner overrides.
 """
 
 from __future__ import annotations
@@ -67,6 +68,7 @@ def generate_episode_script(
     video_format: str,
     history_path: Path,
     override_topic: str = "",
+    analytics_insights: str = "",
 ) -> dict[str, Any]:
     """Generate a complete episode JSON object: title, description, tags, topic, scenes."""
     fmt_cfg = config["formats"][video_format]
@@ -82,11 +84,18 @@ def generate_episode_script(
             past_topics = []
 
     avoid_str = ", ".join(past_topics[-25:]) if past_topics else "none yet"
-    topic_instruction = (
-        f"Use this exact topic: {override_topic}."
-        if override_topic.strip()
-        else "Pick a fresh, joyful, imaginative topic suitable for children ages 3-8 (animals, kindness, space, colors, numbers, ocean friends, nature curiosity, healthy habits, tiny adventures)."
-    )
+    if override_topic.strip():
+        topic_instruction = f"Use this exact planned topic from Google Sheets: {override_topic}."
+    elif analytics_insights.strip():
+        topic_instruction = (
+            f"Analytics-guided topic selection: {analytics_insights} "
+            "Keep it wholesome and joyful for children ages 3-8."
+        )
+    else:
+        topic_instruction = (
+            "Pick a fresh, joyful, imaginative topic suitable for children ages 3-8 "
+            "(animals, kindness, space, colors, numbers, ocean friends, nature curiosity, healthy habits, tiny adventures)."
+        )
 
     if video_format == "short":
         format_guidance = (
@@ -150,7 +159,6 @@ Return ONLY valid JSON (no markdown fences, no commentary) with this exact schem
     if not data.get("scenes") or not isinstance(data["scenes"], list):
         raise ValueError("Generated JSON is missing a valid 'scenes' list.")
 
-    # Ensure clean fields
     data["title"] = str(data.get("title", "Arumbugal Kids Adventure"))[:95]
     data["topic"] = str(data.get("topic", data["title"]))
     data["description"] = str(data.get("description", "A joyful 3D cartoon story from Arumbugal!"))
