@@ -38,5 +38,15 @@
     "youtube_url": null,
     "drive_url": null,
     "size_mb": 2.16
+  },
+  {
+    "date": "2026-12-29T02:02:33.132274+00:00",
+    "format": "short",
+    "renderer": "ffmpeg",
+    "topic": "Singing Garden Vegetables",
+    "title": "The Happy Carrot's Sunny Song! | Arumbugal Kids",
+    "youtube_url": null,
+    "drive_url": null,
+    "size_mb": 2.44
   }
 ]
