@@ -48,5 +48,15 @@
     "youtube_url": null,
     "drive_url": null,
     "size_mb": 2.44
+  },
+  {
+    "date": "2026-12-29T02:34:59.520189+00:00",
+    "format": "short",
+    "renderer": "ffmpeg",
+    "topic": "friendly bakery mouse baking treats",
+    "title": "Pip's Tiny Bakery! Sweet Sharing Magic \ud83d\udc2d\ud83e\uddc1",
+    "youtube_url": null,
+    "drive_url": null,
+    "size_mb": 2.19
   }
 ]
