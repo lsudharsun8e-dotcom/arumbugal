@@ -68,5 +68,15 @@
     "youtube_url": null,
     "drive_url": null,
     "size_mb": 7.13
+  },
+  {
+    "date": "2026-12-30T16:30:06.343058+00:00",
+    "format": "short",
+    "renderer": "ffmpeg",
+    "topic": "The Polka-Dot Penguin's Ice Cream Adventure",
+    "title": "Pippin's Magical Ice Cream Igloo! | Arumbugal Kids",
+    "youtube_url": null,
+    "drive_url": null,
+    "size_mb": 2.34
   }
 ]
