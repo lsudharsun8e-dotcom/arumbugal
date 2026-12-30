@@ -58,5 +58,15 @@
     "youtube_url": null,
     "drive_url": null,
     "size_mb": 2.19
+  },
+  {
+    "date": "2026-12-30T12:11:51.838865+00:00",
+    "format": "long",
+    "renderer": "ffmpeg",
+    "topic": "The Lost Bubble Bubblebee",
+    "title": "Buzby and the Shiny Bubbles | Arumbugal Kids Animation",
+    "youtube_url": null,
+    "drive_url": null,
+    "size_mb": 7.13
   }
 ]
