@@ -1,0 +1,30 @@
+{
+  "main_character": "Kutti Karthik",
+  "style_name": "Pixar-Inspired 3D Cartoon Animation",
+  "characters": [
+    {
+      "name": "Kutti Karthik",
+      "role": "Curious, cheerful 7-year-old Tamil boy (Main Character)",
+      "appearance": "Cute 7-year-old South Indian boy with big expressive dark brown eyes, warm smile, short neatly styled dark wavy hair, wearing a bright yellow t-shirt with a tiny star print, blue denim shorts, and red sneakers. Pixar-inspired 3D cartoon style, soft global illumination, glossy toy-like skin shading, clean proportions.",
+      "voice": "en-IN-PrabhatNeural",
+      "rate": "+2%",
+      "pitch": "+10Hz"
+    },
+    {
+      "name": "Amma",
+      "role": "Warm, loving mother",
+      "appearance": "Kind South Indian mother in her early 30s with gentle smiling eyes, neat braided black hair with a small jasmine flower, wearing a pastel teal cotton saree with a soft golden border, tiny gold studs. Pixar-inspired 3D cartoon style, warm lighting, expressive face.",
+      "voice": "en-IN-NeerjaNeural",
+      "rate": "+0%",
+      "pitch": "+2Hz"
+    },
+    {
+      "name": "Patti",
+      "role": "Funny, wise grandmother",
+      "appearance": "Adorable South Indian grandmother in her late 60s with round gold glasses, silver-streaked hair tied in a neat bun, cheerful dimples, wearing a soft lavender cotton saree. Pixar-inspired 3D cartoon style.",
+      "voice": "en-IN-NeerjaNeural",
+      "rate": "-6%",
+      "pitch": "-4Hz"
+    }
+  ]
+}
