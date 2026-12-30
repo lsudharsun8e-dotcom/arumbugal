@@ -1,0 +1,23 @@
+{
+  "_instructions": "Edit this file anytime directly in GitHub to customize language, story style, character prompts, or video prompts without touching Python code.",
+  "language": "tanglish",
+  "supported_languages": {
+    "tanglish": "Natural spoken Tamil written in English letters (Tanglish) suitable for Tamil Nadu family & kids audiences. Example: 'Amma, innaiku school la enaku first prize kidaichathu!' Avoid heavy literary Tamil.",
+    "tamil": "Natural spoken Tamil script only (தமிழ் உரையாடல்) suitable for Tamil Nadu audiences. Avoid difficult literary Tamil.",
+    "english": "Simple, warm, cheerful English suitable for children ages 3-8."
+  },
+  "dialogue_based": true,
+  "scene_duration_hint": "8-10 seconds per scene",
+  "short_scene_count": 6,
+  "long_scene_count": 14,
+  "script_rules": [
+    "Generate a completely original story (do not copy any existing story) while keeping the main character unchanged.",
+    "Fully dialogue-based — NO narrator style.",
+    "Emotional, playful, realistic family-friendly conversations.",
+    "Clear beginning, interesting middle, engaging climax, and satisfying heartwarming ending.",
+    "Every scene must naturally connect to the next scene.",
+    "Optimize every scene for AI video generation (Google Veo 3, Flow, Runway, Pika, Kling AI, Wan2.1, LTX-Video)."
+  ],
+  "character_sheet_prompt_rules": "Full Body Character turnaround (Front View, Back View, Left Side View, Right Side View), Happy/Sad/Angry/Shocked expressions, consistent face/hair/costume/body shape, English only, ultra detailed, white background, cute cartoon design, Pixar-inspired 3D cartoon style, family-friendly, production-ready.",
+  "video_prompt_style": "Pixar-inspired 3D cartoon animation style, high-quality cinematic visuals, ultra detailed environment, expressive facial emotions, natural body language, dynamic camera angle and smooth movement, consistent character appearance, warm lighting, NO text or letters inside the image."
+}
