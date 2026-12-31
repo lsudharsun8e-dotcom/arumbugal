@@ -54,7 +54,7 @@ def upload_to_youtube(
     creds.refresh(Request())
 
     youtube = build("youtube", "v3", credentials=creds)
-    privacy = os.environ.get("YOUTUBE_PRIVACY_STATUS", "private").strip().lower()
+    privacy = os.environ.get("YOUTUBE_PRIVACY_STATUS", "public").strip().lower()
     if privacy not in {"private", "unlisted", "public"}:
         privacy = "private"
 
