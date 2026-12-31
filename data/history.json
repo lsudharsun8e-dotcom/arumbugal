@@ -90,5 +90,17 @@
     "youtube_url": "https://youtu.be/qnLjYkcSNx0",
     "drive_url": null,
     "size_mb": 3.47
+  },
+  {
+    "date": "2026-12-31T11:19:15.505571+00:00",
+    "format": "short",
+    "renderer": "ffmpeg",
+    "topic": "Pippin's Magic Flying Paintbrush",
+    "episode_number": 10,
+    "next_episode_hook": "Pippinoda magic flying brush adutha enna varnam tharumnu paakalam!",
+    "title": "Pippin's Magic Flying Paintbrush! | Arumbugal",
+    "youtube_url": null,
+    "drive_url": null,
+    "size_mb": 2.48
   }
 ]
