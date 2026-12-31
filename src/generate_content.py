@@ -257,6 +257,7 @@ Return ONLY valid JSON (no markdown fences, no commentary) with this exact schem
       "scene_number": 1,
       "speaker": "{main_char}",
       "listener": "Amma",
+      "emotion": "excited",  // one of: excited, happy, curious, surprised, warm, sad, gentle
       "narration": "Exact spoken dialogue ONLY (no speaker prefix, matches {language.upper()} rule).",
       "dialogue_line": "{main_char} -> Amma: \\"Exact spoken dialogue\\"",
       "image_prompt": "Detailed English 3D Pixar-style still frame prompt including character appearance, emotion, setting, lighting, camera angle. NO text in image.",
