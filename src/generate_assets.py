@@ -204,7 +204,7 @@ def _try_cloudflare_image(prompt: str, out_path: Path, width: int, height: int) 
         resp = requests.post(
             url,
             headers={"Authorization": f"Bearer {api_token}", "Content-Type": "application/json"},
-            json={"prompt": prompt, "num_steps": 6},
+            json={"prompt": prompt, "num_steps": 8},
             timeout=90,
         )
         if resp.status_code == 200:
@@ -282,7 +282,12 @@ def generate_3d_cartoon_images(
     for idx, scene in enumerate(scenes):
         out_path = work_dir / f"scene_{idx:02d}.jpg"
         raw_prompt = re.sub(r"\s+", " ", scene["image_prompt"]).strip()
-        full_prompt = f"{raw_prompt}, {style_prefix}"
+        char_lock = (
+            "Consistent recurring main character: cute 7-year-old South Indian boy Kutti Karthik, "
+            "big expressive dark brown eyes, neat short dark wavy hair, bright yellow t-shirt with small star print, "
+            "blue denim shorts, red sneakers. "
+        )
+        full_prompt = f"{char_lock}{raw_prompt}, {style_prefix}"
 
         ok = False
         if _try_cloudflare_image(full_prompt, out_path, width, height):
