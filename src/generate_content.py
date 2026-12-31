@@ -177,6 +177,34 @@ def generate_episode_script(
             past_topics = []
 
     avoid_str = ", ".join(past_topics[-25:]) if past_topics else "none yet"
+    series_mode = bool(prompts_cfg.get("series_mode", True))
+    series_name = prompts_cfg.get("series_name", "Kutti Karthik Adventures")
+    continuity_rule = prompts_cfg.get("continuity_rule", "")
+    hook_cta_rule = prompts_cfg.get("hook_and_cta_rule", "")
+    next_ep_num = 1
+    prev_episode_summary = "This is Episode 1! Introduce the cheerful world and main characters."
+    if history_path.exists():
+        try:
+            full_hist = json.loads(history_path.read_text(encoding="utf-8"))
+            next_ep_num = len(full_hist) + 1
+            if full_hist:
+                last = full_hist[-1]
+                prev_hook = last.get("next_episode_hook", "")
+                prev_episode_summary = (
+                    f"Previous Episode ({last.get('format', 'short').upper()}): "
+                    f"Title='{last.get('title', '')}', Topic='{last.get('topic', '')}'"
+                    + (f", Ending Cliffhanger/Hook='{prev_hook}'" if prev_hook else "")
+                )
+        except Exception:
+            pass
+    series_block = (
+        f"SERIES MODE: ON — Series Name: {series_name} | Episode #{next_ep_num}\n"
+        f"{continuity_rule}\n"
+        f"PREVIOUS EPISODE CONTEXT:\n- {prev_episode_summary}\n"
+        f"HOOK & SUBSCRIBE CTA:\n- {hook_cta_rule}\n"
+        if series_mode
+        else ""
+    )
     if override_topic.strip():
         topic_instruction = f"Use this exact planned topic: {override_topic}."
     elif analytics_insights.strip():
@@ -195,6 +223,7 @@ CHARACTER DESCRIPTIONS (keep appearance consistent across ALL scenes):
 LANGUAGE REQUIREMENT ({language.upper()}):
 - {lang_rule}
 
+{series_block}
 SCRIPT RULES:
 {script_rules}
 - Scene count MUST be EXACTLY {scene_count} scenes.
@@ -211,6 +240,8 @@ VIDEO PROMPT STYLE (apply to every scene's video_prompt & image_prompt):
 
 Return ONLY valid JSON (no markdown fences, no commentary) with this exact schema:
 {{
+  "episode_number": 1,
+  "next_episode_hook": "1 short cheerful teaser/cliffhanger sentence that the NEXT episode will continue from",
   "topic": "short unique topic label",
   "title": "Catchy YouTube title (max 75 chars, include Tanglish/Tamil appeal + | Arumbugal)",
   "description": "Warm 2-3 sentence description + 5 relevant hashtags",
