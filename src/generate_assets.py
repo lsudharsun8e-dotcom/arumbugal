@@ -117,6 +117,48 @@ def _load_character_voices() -> dict[str, dict[str, str]]:
         return {}
 
 
+EMOTION_TONE = {
+    "excited": (8, 6),
+    "happy": (4, 3),
+    "curious": (0, 5),
+    "surprised": (10, 8),
+    "warm": (-3, 0),
+    "gentle": (-6, -2),
+    "sad": (-10, -5),
+}
+
+
+def _apply_offset(base: str, delta: int, unit: str) -> str:
+    m = re.match(r"([+-]?\d+)", str(base).strip())
+    val = (int(m.group(1)) if m else 0) + delta
+    return f"{val:+d}{unit}"
+
+
+def _build_consistent_char_prompt(scene: dict[str, Any]) -> str:
+    chars_path = Path(__file__).resolve().parent.parent / "config" / "characters.json"
+    if not chars_path.exists():
+        return ""
+    try:
+        data = json.loads(chars_path.read_text(encoding="utf-8"))
+        chars = data.get("characters", [])
+    except Exception:
+        return ""
+    text_check = " ".join([
+        str(scene.get("speaker", "")),
+        str(scene.get("listener", "")),
+        str(scene.get("image_prompt", "")),
+    ]).lower()
+    matched = [
+        f"{c['name']}: {c['appearance']}"
+        for c in chars
+        if c.get("name", "").lower() in text_check
+    ]
+    if not matched and chars:
+        c0 = chars[0]
+        matched = [f"{c0['name']}: {c0['appearance']}"]
+    return "Consistent recurring characters (MUST match across Shorts and Long-Form): " + " | ".join(matched) + ". "
+
+
 def generate_voice_and_captions(
     scenes: list[dict[str, Any]],
     work_dir: Path,
@@ -140,8 +182,12 @@ def generate_voice_and_captions(
 
         chosen = char_voices.get(speaker)
         primary_voice = chosen["voice"] if chosen else voice_cfg["edge_tts_voice"]
-        rate = chosen["rate"] if chosen else voice_cfg.get("rate", "+0%")
-        pitch = chosen["pitch"] if chosen else voice_cfg.get("pitch", "+0Hz")
+        emotion = str(scene.get("emotion", "happy")).strip().lower()
+        rate_d, pitch_d = EMOTION_TONE.get(emotion, (0, 0))
+        base_rate = chosen["rate"] if chosen else voice_cfg.get("rate", "+0%")
+        base_pitch = chosen["pitch"] if chosen else voice_cfg.get("pitch", "+0Hz")
+        rate = _apply_offset(base_rate, rate_d, "%")
+        pitch = _apply_offset(base_pitch, pitch_d, "Hz")
         backup_voice = voice_cfg.get("backup_voice", "en-IN-NeerjaNeural")
 
         words: list[dict[str, Any]] = []
@@ -286,11 +332,8 @@ def generate_3d_cartoon_images(
     for idx, scene in enumerate(scenes):
         out_path = work_dir / f"scene_{idx:02d}.jpg"
         raw_prompt = re.sub(r"\s+", " ", scene["image_prompt"]).strip()
-        char_lock = (
-            "Consistent recurring main character: cute 7-year-old South Indian boy Kutti Karthik, "
-            "big expressive dark brown eyes, neat short dark wavy hair, bright yellow t-shirt with small star print, "
-            "blue denim shorts, red sneakers. "
-        )
+        char_lock = _build_consistent_char_prompt(scene)
+
         full_prompt = f"{char_lock}{raw_prompt}, {style_prefix}"
 
         ok = False
