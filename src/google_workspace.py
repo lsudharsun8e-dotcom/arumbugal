@@ -89,12 +89,12 @@ def _get_workspace_creds(scopes: list[str]):
 def _ensure_sheet_headers(service, spreadsheet_id: str, tab: str) -> None:
     resp = service.spreadsheets().values().get(
         spreadsheetId=spreadsheet_id,
-        range=f"{tab}!A1:L1",
+        range=f"'{tab}'!A1:L1",
     ).execute()
     if not resp.get("values"):
         service.spreadsheets().values().update(
             spreadsheetId=spreadsheet_id,
-            range=f"{tab}!A1:L1",
+            range=f"'{tab}'!A1:L1",
             valueInputOption="USER_ENTERED",
             body={"values": [SHEET_HEADERS]},
         ).execute()
@@ -118,7 +118,7 @@ def get_todays_sheet_task(default_format: str) -> dict[str, Any] | None:
         _ensure_sheet_headers(service, spreadsheet_id, tab)
         resp = service.spreadsheets().values().get(
             spreadsheetId=spreadsheet_id,
-            range=f"{tab}!A2:L200",
+            range=f"'{tab}'!A2:L200",
         ).execute()
         rows = resp.get("values", [])
 
@@ -203,7 +203,7 @@ def log_result_to_sheet(
             row_num = sheet_task["row_num"]
             service.spreadsheets().values().update(
                 spreadsheetId=spreadsheet_id,
-                range=f"{tab}!A{row_num}:L{row_num}",
+                range=f"'{tab}'!A{row_num}:L{row_num}",
                 valueInputOption="USER_ENTERED",
                 body={"values": [values]},
             ).execute()
@@ -211,7 +211,7 @@ def log_result_to_sheet(
         else:
             service.spreadsheets().values().append(
                 spreadsheetId=spreadsheet_id,
-                range=f"{tab}!A:L",
+                range=f"'{tab}'!A:L",
                 valueInputOption="USER_ENTERED",
                 insertDataOption="INSERT_ROWS",
                 body={"values": [values]},
@@ -235,7 +235,7 @@ def upload_to_drive(
 ) -> str | None:
     """Upload rendered MP4 (and thumbnail) to Google Drive and return the video share link."""
     folder_id = os.environ.get("GOOGLE_DRIVE_FOLDER_ID", "").strip()
-    creds = _get_workspace_creds(["https://www.googleapis.com/auth/drive.file"])
+    creds = _get_oauth_creds(["https://www.googleapis.com/auth/drive.file"]) or _get_service_account_creds(["https://www.googleapis.com/auth/drive.file"])
     if not folder_id or creds is None:
         print("[Drive] GOOGLE_DRIVE_FOLDER_ID or credentials not set; skipping Drive backup.")
         return None
