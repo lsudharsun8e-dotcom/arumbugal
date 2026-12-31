@@ -102,5 +102,17 @@
     "youtube_url": null,
     "drive_url": null,
     "size_mb": 2.48
+  },
+  {
+    "date": "2026-12-31T11:31:56.007943+00:00",
+    "format": "short",
+    "renderer": "ffmpeg",
+    "topic": "Pippin's Magic Flying Paintbrush Sky Drawing",
+    "episode_number": 11,
+    "next_episode_hook": "Pippinoda magic brush thara adutha super surprise enna irukkum nu adutha episode la paakalam!",
+    "title": "Pippin's Magic Flying Paintbrush! Ep 11 | Arumbugal",
+    "youtube_url": "https://youtu.be/Z20LDFfUsYc",
+    "drive_url": null,
+    "size_mb": 2.82
   }
 ]
