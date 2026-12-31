@@ -197,6 +197,8 @@ def main() -> int:
                 "format": video_format,
                 "renderer": renderer,
                 "topic": episode["topic"],
+                "episode_number": episode.get("episode_number", len(history) + 1),
+                "next_episode_hook": episode.get("next_episode_hook", ""),
                 "title": episode["title"],
                 "youtube_url": video_url,
                 "drive_url": drive_url,
