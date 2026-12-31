@@ -143,6 +143,24 @@ def render_with_ffmpeg(
         ]
     )
 
+    # Create a cheerful, gentle, copyright-free kids music bed (soft C-major chord pulse)
+    total_dur = _probe_duration(merged_mp4)
+    bgm_vol = preset.get("music_volume", 0.07)
+    bgm_wav = work_dir / "bgm.wav"
+    _run(
+        [
+            "ffmpeg",
+            "-y",
+            "-f",
+            "lavfi",
+            "-i",
+            f"aevalsrc=0.18*sin(2*PI*261.63*t)*exp(-2*mod(t\\,2))+0.14*sin(2*PI*329.63*t)*exp(-2*mod(t+0.5\\,2))+0.12*sin(2*PI*392.00*t)*exp(-2*mod(t+1.0\\,2))+0.10*sin(2*PI*523.25*t)*exp(-3*mod(t+1.5\\,2)):s=44100:d={total_dur:.2f}",
+            "-af",
+            f"lowpass=f=1200,volume={bgm_vol},afade=t=in:st=0:d=0.6,afade=t=out:st={max(0.5, total_dur - 1.2):.2f}:d=1.2",
+            str(bgm_wav),
+        ]
+    )
+
     # Escape path for FFmpeg subtitles filter
     ass_escaped = ass_path.resolve().as_posix().replace(":", "\\:")
     _run(
@@ -151,18 +169,24 @@ def render_with_ffmpeg(
             "-y",
             "-i",
             str(merged_mp4),
-            "-vf",
-            f"subtitles='{ass_escaped}'",
+            "-i",
+            str(bgm_wav),
+            "-filter_complex",
+            f"[0:v]subtitles='{ass_escaped}'[v];[0:a]loudnorm=I=-16:TP=-1.5:LRA=11[vo];[vo][1:a]amix=inputs=2:duration=first:dropout_transition=2[a]",
+            "-map",
+            "[v]",
+            "-map",
+            "[a]",
             "-c:v",
             "libx264",
             "-preset",
             "veryfast",
             "-crf",
-            "22",
+            "21",
             "-c:a",
             "aac",
             "-b:a",
-            "160k",
+            "192k",
             "-movflags",
             "+faststart",
             str(out_mp4),
