@@ -114,5 +114,17 @@
     "youtube_url": "https://youtu.be/Z20LDFfUsYc",
     "drive_url": null,
     "size_mb": 2.82
+  },
+  {
+    "date": "2026-12-31T12:07:15.147331+00:00",
+    "format": "short",
+    "renderer": "ffmpeg",
+    "topic": "Pippin's Glowing Star Rocket",
+    "episode_number": 12,
+    "next_episode_hook": "Pippinoda star rocket adutha stop enna space planet ku pogum nu adutha episode la paakalam!",
+    "title": "Pippin's Glowing Star Rocket! Ep 12 | Arumbugal",
+    "youtube_url": "https://youtu.be/ml1kjoPRtSs",
+    "drive_url": "https://drive.google.com/file/d/1WzMJMGseu2ahvkENrfJPPx1Vp6PqAV8_/view?usp=drivesdk",
+    "size_mb": 2.3
   }
 ]
