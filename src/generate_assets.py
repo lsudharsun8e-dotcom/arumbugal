@@ -19,7 +19,8 @@ from typing import Any
 
 import edge_tts
 import requests
-from PIL import Image, ImageDraw, ImageFont
+import textwrap
+from PIL import Image, ImageDraw, ImageEnhance, ImageFont
 
 
 def _format_ass_time(seconds: float) -> str:
@@ -189,7 +190,10 @@ def _save_normalized_image(content: bytes, out_path: Path, width: int, height: i
         im = im.convert("RGB")
         if im.size != (width, height):
             im = im.resize((width, height), Image.Resampling.LANCZOS)
-        im.save(out_path, format="JPEG", quality=93)
+        im = ImageEnhance.Color(im).enhance(1.12)
+        im = ImageEnhance.Contrast(im).enhance(1.06)
+        im = ImageEnhance.Sharpness(im).enhance(1.15)
+        im.save(out_path, format="JPEG", quality=95)
     return True
 
 
@@ -204,7 +208,7 @@ def _try_cloudflare_image(prompt: str, out_path: Path, width: int, height: int) 
         resp = requests.post(
             url,
             headers={"Authorization": f"Bearer {api_token}", "Content-Type": "application/json"},
-            json={"prompt": prompt, "num_steps": 8},
+            json={"prompt": prompt, "num_steps": 8, "width": 576 if height > width else 1024, "height": 1024 if height > width else 576},
             timeout=90,
         )
         if resp.status_code == 200:
@@ -338,29 +342,49 @@ def generate_thumbnail(
             im = im.crop((left, 0, left + new_w, im.height))
         else:
             new_h = int(im.width / dst_ratio)
-            top = (im.height - new_h) // 2
+            # Bias crop upward so character faces/heads stay centered in frame
+            top = max(0, int((im.height - new_h) * 0.25))
             im = im.crop((0, top, im.width, top + new_h))
         im = im.resize((width, height), Image.Resampling.LANCZOS)
 
+    # Extra punch for YouTube feed click-through
+    im = ImageEnhance.Color(im).enhance(1.18)
+    im = ImageEnhance.Contrast(im).enhance(1.10)
+    im = ImageEnhance.Sharpness(im).enhance(1.20)
+
     overlay = Image.new("RGBA", (width, height), (0, 0, 0, 0))
     od = ImageDraw.Draw(overlay)
-    for y in range(int(height * 0.45), height):
-        alpha = int(170 * ((y - height * 0.45) / (height * 0.55)))
-        od.line([(0, y), (width, y)], fill=(15, 20, 45, alpha))
+    for y in range(int(height * 0.42), height):
+        alpha = int(190 * ((y - height * 0.42) / (height * 0.58)))
+        od.line([(0, y), (width, y)], fill=(18, 12, 52, alpha))
     im = Image.alpha_composite(im.convert("RGBA"), overlay).convert("RGB")
     draw = ImageDraw.Draw(im)
 
-    font = None
-    for path in ["/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", "DejaVuSans-Bold.ttf"]:
-        if os.path.exists(path):
-            font = ImageFont.truetype(path, 76)
+    font_big = None
+    font_badge = None
+    for fpath in ["/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", "DejaVuSans-Bold.ttf"]:
+        if os.path.exists(fpath):
+            font_big = ImageFont.truetype(fpath, 72)
+            font_badge = ImageFont.truetype(fpath, 34)
             break
-    if font is None:
-        font = ImageFont.load_default()
+    if font_big is None:
+        font_big = ImageFont.load_default()
+        font_badge = font_big
 
-    short_title = " ".join(title.split()[:6]).upper()
-    bbox = draw.textbbox((0, 0), short_title, font=font)
-    tx = max(40, (width - (bbox[2] - bbox[0])) // 2)
-    draw.text((tx, height - 150), short_title, font=font, fill=(255, 230, 0), stroke_width=8, stroke_fill=(35, 20, 75))
-    im.save(out_path, format="JPEG", quality=94)
+    # Top-left bright channel pill badge
+    draw.rounded_rectangle((36, 30, 310, 92), radius=30, fill=(255, 222, 0), outline=(40, 20, 90), width=5)
+    draw.text((62, 42), "ARUMBUGAL", font=font_badge, fill=(40, 20, 90))
+
+    # Clean 2-line max wrapped title (never clips off screen)
+    clean_title = title.split("|")[0].strip().upper()
+    wrapped = textwrap.wrap(clean_title, width=22)[:2]
+    y_cursor = height - (len(wrapped) * 86) - 36
+    for line in wrapped:
+        bbox = draw.textbbox((0, 0), line, font=font_big)
+        tx = max(36, (width - (bbox[2] - bbox[0])) // 2)
+        draw.text((tx + 5, y_cursor + 6), line, font=font_big, fill=(15, 8, 35))
+        draw.text((tx, y_cursor), line, font=font_big, fill=(255, 232, 0), stroke_width=8, stroke_fill=(38, 18, 82))
+        y_cursor += 86
+
+    im.save(out_path, format="JPEG", quality=95)
     return out_path
