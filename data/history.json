@@ -10,5 +10,17 @@
     "youtube_url": "https://youtu.be/lc38XjxOvDY",
     "drive_url": "https://drive.google.com/file/d/10-jjSOJig286L8ZGaeDknHgNI7Md0eTz/view?usp=drivesdk",
     "size_mb": 3.42
+  },
+  {
+    "date": "2027-01-02T11:48:00.551155+00:00",
+    "format": "long",
+    "renderer": "ffmpeg",
+    "topic": "Patti's Secret Magic Box",
+    "episode_number": 2,
+    "next_episode_hook": "Patti-oda secret magic box-la iruntha pudhu pappa toy kaila enna pannurom nu adutha episode la paakalam!",
+    "title": "Kutti Karthik & Patti's Magic Box Surprise! | Arumbugal",
+    "youtube_url": "https://youtu.be/4twe7qBsCuA",
+    "drive_url": "https://drive.google.com/file/d/1V4q78jMbi4vFouJGTPiSRXdQTVE_Je5G/view?usp=drivesdk",
+    "size_mb": 8.13
   }
 ]
